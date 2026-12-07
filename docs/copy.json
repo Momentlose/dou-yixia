@@ -1,0 +1,367 @@
+{
+  "brand": {
+    "name": "有事 dou 一下",
+    "englishTag": "EMOTION CARD",
+    "version": "V0.1",
+    "watermark": "有事 dou 一下",
+    "welcomeTitle": "心里憋着什么，先 dou 出来再说",
+    "welcomeSubtitle": "吐槽、发疯、emo 都行，接住你每一秒的真实情绪",
+    "inputPlaceholder": "随便说点什么吧：刚遇到的离谱事、突然袭来的疲惫，或者一件偷着乐的小事…",
+    "maxLength": 140
+  },
+  "quickPrompts": [
+    {
+      "label": "离谱日常",
+      "text": "开了一下午会，最后结论是明天再开一个会，我真的栓Q"
+    },
+    {
+      "label": "有点累了",
+      "text": "今天好累好委屈，什么都不想管，只想原地躺平十分钟"
+    },
+    {
+      "label": "偷着乐",
+      "text": "居然发奖金了还抢到了演唱会票，今天太爽啦！"
+    }
+  ],
+  "ui": {
+    "voiceButton": "语音输入",
+    "voiceListening": "正在听你说… 点击停止",
+    "submitButton": "dou 一下",
+    "emptyHint": "先随便写两个字，或者点上面试试~",
+    "shufflingHints": [
+      "正在洗牌翻面，替你找嘴替…",
+      "情绪信号已接收，切牌中…",
+      "正在抽取今日专属嘴替卡片…"
+    ],
+    "redrawHint": "重新切牌中…",
+    "voiceFallbackTitle": "换个方式开口也一样",
+    "voiceFallbackMessage": "当前浏览器暂不支持直接语音，可直接点击键盘麦克风说话哦",
+    "voiceFallbackConfirm": "好哒",
+    "voiceDeniedMessage": "没有拿到麦克风权限哦，也可以直接点击键盘麦克风说话",
+    "quoteLabel": "刚刚 dou 出来的原话",
+    "actions": {
+      "redraw": "再抽一次",
+      "switchMood": "换个嘴替",
+      "save": "保存卡片",
+      "saving": "生成中…",
+      "again": "再说一句"
+    },
+    "toasts": {
+      "saved": "高清卡片已保存，快去发朋友圈吧",
+      "saveError": "图片生成有点卡壳，请再试一次",
+      "switchedToComfort": "已切换为「温柔安慰」嘴替",
+      "switchedToAbstract": "已切换为「抽象吐槽」嘴替"
+    }
+  },
+  "emotionDetection": {
+    "negativeOverrideToComfort": [
+      "不开心",
+      "一点都不开心",
+      "不爽",
+      "好不爽",
+      "没中奖",
+      "没抢到",
+      "不快乐",
+      "没通过",
+      "好难受"
+    ],
+    "comfortKeywords": [
+      "难过",
+      "累",
+      "好累",
+      "心累",
+      "崩溃",
+      "哭",
+      "想哭",
+      "委屈",
+      "烦",
+      "好烦",
+      "焦虑",
+      "emo",
+      "抑郁",
+      "失眠",
+      "睡不着",
+      "难受",
+      "痛",
+      "绝望",
+      "孤独",
+      "孤单",
+      "压力",
+      "撑不住",
+      "迷茫",
+      "害怕",
+      "受伤",
+      "失望",
+      "低落",
+      "无力",
+      "内耗",
+      "想逃",
+      "熬不住",
+      "破防",
+      "叹气",
+      "丧",
+      "窒息",
+      "讨厌自己",
+      "好惨",
+      "心碎",
+      "想躺平"
+    ],
+    "celebrateKeywords": [
+      "开心",
+      "好开心",
+      "爽",
+      "太爽",
+      "发财",
+      "中奖",
+      "发工资",
+      "涨薪",
+      "上岸",
+      "通过",
+      "拿offer",
+      "offer",
+      "加薪",
+      "升职",
+      "放假",
+      "抢到了",
+      "抢到",
+      "好运",
+      "欧皇",
+      "锦鲤",
+      "太棒",
+      "幸福",
+      "赢了",
+      "成功",
+      "喜提",
+      "脱单",
+      "表白成功",
+      "暴富",
+      "哈哈哈哈",
+      "yyds",
+      "满分",
+      "录取",
+      "发奖金",
+      "奖金"
+    ]
+  },
+  "moods": {
+    "abstract": {
+      "id": "abstract",
+      "name": "抽象吐槽",
+      "accent": "#D95D39",
+      "softBg": "rgba(217, 93, 57, 0.11)",
+      "softBorder": "rgba(217, 93, 57, 0.28)",
+      "cards": [
+        {
+          "id": "abs-01",
+          "tag": "#今日抽象",
+          "sticker": "cpu-smoke",
+          "stickerDesc": "冒着轻烟的复古小电脑芯片",
+          "quote": "听完你的发言，我的 CPU 沉默了三秒，建议直接申请非物质文化遗产。",
+          "stamp": "鉴定结果：已读乱回"
+        },
+        {
+          "id": "abs-02",
+          "tag": "#精神状态",
+          "sticker": "pigeon-crown",
+          "stickerDesc": "戴着小皇冠的淡定圆滚滚鸽子",
+          "quote": "别急着反思自己，有没有一种可能，是这个世界今天忘了吃药。",
+          "stamp": "建议操作：先怪大环境"
+        },
+        {
+          "id": "abs-03",
+          "tag": "#脑电波异常",
+          "sticker": "ufo-beam",
+          "stickerDesc": "发射温暖光束的复古小飞碟",
+          "quote": "你这段话的含金量极高，高到外星人截获后连夜取消了入侵计划。",
+          "stamp": "能量等级：超纲 300%"
+        },
+        {
+          "id": "abs-04",
+          "tag": "#人类观察",
+          "sticker": "melting-clock",
+          "stickerDesc": "软绵绵融化中的复古小闹钟",
+          "quote": "好消息：你目前情绪非常稳定。坏消息：稳定在一种随时想发疯的边缘。",
+          "stamp": "精神状态：美丽且松弛"
+        },
+        {
+          "id": "abs-05",
+          "tag": "#摸鱼哲学",
+          "sticker": "salted-fish",
+          "stickerDesc": "戴着复古墨镜安详躺平的小鱼",
+          "quote": "与其消耗自己去讲道理，不如原地表演一个“已读但灵魂离线”。",
+          "stamp": "今日宜：装死保平安"
+        },
+        {
+          "id": "abs-06",
+          "tag": "#荒诞美学",
+          "sticker": "cactus-cool",
+          "stickerDesc": "戴墨镜比耶的迷你仙人掌盆栽",
+          "quote": "这件事听起来离谱得刚刚好，刚好卡在“报警太小、忍了太亏”的黄金区间。",
+          "stamp": "荒诞指数：★★★★★"
+        },
+        {
+          "id": "abs-07",
+          "tag": "#嘴替上线",
+          "sticker": "megaphone-spark",
+          "stickerDesc": "蹦出星火的复古手摇小喇叭",
+          "quote": "我已经替你在心里把桌子掀了三遍，现在你可以体面地继续微笑了。",
+          "stamp": "代办完成：情绪已泄压"
+        },
+        {
+          "id": "abs-08",
+          "tag": "#电子木鱼",
+          "sticker": "wooden-fish",
+          "stickerDesc": "飘着 +1 气泡的复古小木鱼",
+          "quote": "算了，有些事就像未解之谜，想不通的时候，建议先去买杯冰美式贿赂自己。",
+          "stamp": "功德 +1 · 怨气 -10"
+        }
+      ]
+    },
+    "comfort": {
+      "id": "comfort",
+      "name": "温柔安慰",
+      "accent": "#5B7A68",
+      "softBg": "rgba(91, 122, 104, 0.12)",
+      "softBorder": "rgba(91, 122, 104, 0.28)",
+      "cards": [
+        {
+          "id": "com-01",
+          "tag": "#深夜抱抱",
+          "sticker": "cloud-blanket",
+          "stickerDesc": "盖着格子小被子的软绵绵云朵",
+          "quote": "今天已经很努力在撑着了，允许自己现在就地躺平十分钟，天塌不下来。",
+          "stamp": "今日特权：理直气壮休息"
+        },
+        {
+          "id": "com-02",
+          "tag": "#情绪着陆",
+          "sticker": "warm-mug",
+          "stickerDesc": "冒着爱心热气的陶瓷燕麦热茶杯",
+          "quote": "委屈从来不是矫情，只是你把懂事留给别人的时间太久了，先抱抱自己吧。",
+          "stamp": "慢慢来 · 没关系"
+        },
+        {
+          "id": "com-03",
+          "tag": "#允许暂停",
+          "sticker": "moon-pillow",
+          "stickerDesc": "闭着眼微笑的暖色弯月抱枕",
+          "quote": "不一定要立刻好起来，也不必假装没事。今晚的任务只有一件：好好喘口气。",
+          "stamp": "电量低 · 正在充电"
+        },
+        {
+          "id": "com-04",
+          "tag": "#温柔接住",
+          "sticker": "sprout-pot",
+          "stickerDesc": "冒出两片嫩绿新芽的小陶盆",
+          "quote": "那些看起来很糟的瞬间，其实只是人生的缓冲页，你并没有掉队，只是累了。",
+          "stamp": "缓冲中 · 无需自责"
+        },
+        {
+          "id": "com-05",
+          "tag": "#风会吹过",
+          "sticker": "paper-boat",
+          "stickerDesc": "在微风涟漪上轻轻漂浮的小纸船",
+          "quote": "如果今天实在太重，就把剩下的烦心事打包寄存在我这里，明天再决定要不要管。",
+          "stamp": "寄存成功 · 今晚免运费"
+        },
+        {
+          "id": "com-06",
+          "tag": "#人间小憩",
+          "sticker": "sleepy-cat",
+          "stickerDesc": "蜷缩成面包卷打盹的小猫咪",
+          "quote": "你已经处理了那么多突如其来的烂摊子，现在什么都不想做，其实再正常不过。",
+          "stamp": "今日评语：已经很棒了"
+        },
+        {
+          "id": "com-07",
+          "tag": "#留白时刻",
+          "sticker": "lamp-glow",
+          "stickerDesc": "散发出柔和暖光的复古小台灯",
+          "quote": "世界很吵的时候，就把音量调低一点。去洗个热水澡，吃口热乎饭，其他都排后面。",
+          "stamp": "生活优先 · 焦虑靠边"
+        },
+        {
+          "id": "com-08",
+          "tag": "#悄悄偏爱",
+          "sticker": "bandaid-heart",
+          "stickerDesc": "贴成小爱心形状的温柔创可贴",
+          "quote": "没人规定大人就不能崩溃。想叹气就叹气，想哭就哭一会儿，我在这儿听着呢。",
+          "stamp": "安全区 · 随时可停靠"
+        }
+      ]
+    },
+    "celebrate": {
+      "id": "celebrate",
+      "name": "发疯同喜",
+      "accent": "#C77A2E",
+      "softBg": "rgba(199, 122, 46, 0.12)",
+      "softBorder": "rgba(199, 122, 46, 0.30)",
+      "cards": [
+        {
+          "id": "cel-01",
+          "tag": "#发疯同喜",
+          "sticker": "confetti-popper",
+          "stickerDesc": "喷出彩带与星星的复古礼花筒",
+          "quote": "请立刻原地转三圈！这波泼天的好运，你值得连敲十下赛博锣鼓昭告天下。",
+          "stamp": "喜报：今日份爽文主角"
+        },
+        {
+          "id": "cel-02",
+          "tag": "#好运降临",
+          "sticker": "lucky-coin",
+          "stickerDesc": "闪着星芒的复古幸运金币徽章",
+          "quote": "恭喜恭喜！你的快乐浓度已超标，建议立刻分我一点欧气，顺便今晚加个大鸡腿。",
+          "stamp": "欧气值：MAX +++"
+        },
+        {
+          "id": "cel-03",
+          "tag": "#快乐起飞",
+          "sticker": "rocket-star",
+          "stickerDesc": "拖着星尘尾焰起飞的复古小火箭",
+          "quote": "尖叫声借我用一下！这种好事合该落在你头上，今天走路记得自带慢动作和 BGM。",
+          "stamp": "状态：嘴角与太阳肩并肩"
+        },
+        {
+          "id": "cel-04",
+          "tag": "#锦鲤附体",
+          "sticker": "golden-koi",
+          "stickerDesc": "跃起溅起金色水花的小锦鲤",
+          "quote": "是谁今天这么顺？哦原来是你！赶紧截个图封印此刻，以后水逆就拿出来镇宅。",
+          "stamp": "好运已截图存档"
+        },
+        {
+          "id": "cel-05",
+          "tag": "#全网贺电",
+          "sticker": "trophy-sparkle",
+          "stickerDesc": "亮晶晶刻着星标的复古小奖杯",
+          "quote": "太爽了吧！这不得发条朋友圈凡尔赛一下？文案我都替你想好了：也就一般般开心吧。",
+          "stamp": "凡尔赛许可：已签发"
+        },
+        {
+          "id": "cel-06",
+          "tag": "#高光时刻",
+          "sticker": "disco-star",
+          "stickerDesc": "散发复古射线的四角高光星",
+          "quote": "今日份多巴胺直接拉满！允许你从现在起膨胀到明天早上，谁劝都别听。",
+          "stamp": "今日宜：尽情得意"
+        },
+        {
+          "id": "cel-07",
+          "tag": "#财神偏爱",
+          "sticker": "ticket-gold",
+          "stickerDesc": "印着 LUCKY 的复古金色票根",
+          "quote": "好事成双的序章已经打开了，别谦虚，这就是你平时积攒的好运在连本带利返现。",
+          "stamp": "好运返现：已到账"
+        },
+        {
+          "id": "cel-08",
+          "tag": "#快乐万岁",
+          "sticker": "clinking-glasses",
+          "stickerDesc": "碰杯冒出欢快气泡的小玻璃杯",
+          "quote": "隔着屏幕都能感受到你在发光！敬你今天的好消息，愿往后的日子天天都有这种小确爽。",
+          "stamp": "干杯 · 快乐常驻"
+        }
+      ]
+    }
+  }
+}
