@@ -128,10 +128,19 @@ dialog h2 { margin:0 0 8px; font:700 22px/1.4 var(--serif) }
 dialog p { margin-bottom:12px; color:var(--muted); line-height:1.6; font-size:13px }
 dialog img { display:block; max-width:100%; max-height:60dvh; margin:0 auto 13px; border-radius:14px; object-fit:contain }
 dialog button { width:100% }
-#download { display:grid; place-items:center; text-decoration:none; margin-bottom:10px }
-#download:not([hidden]) ~ form button { background:var(--chip); color:var(--ink); border-color:var(--rule); min-height:36px }
-#notice:has(#download:not([hidden])) { text-align:center }
-#preview { max-height:54dvh; -webkit-touch-callout:default }
+#export-options { text-align:center }
+#export-modes { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin:12px 0; border-radius:22px; background:var(--chip); border:1px solid var(--rule); backdrop-filter:blur(12px) }
+.export-choice { position:relative }
+.export-choice input { position:absolute; opacity:0; width:1px; height:1px }
+.export-choice label { display:grid; place-items:center; min-height:36px; border-radius:18px; color:var(--muted); font-size:13px; cursor:pointer }
+.export-choice input:checked + label { background:var(--cta); color:var(--cta-text); font-weight:800; box-shadow:var(--glow) }
+.export-choice input:focus-visible + label { outline:2px solid var(--alert); outline-offset:2px }
+#notice:has(#export-options:not([hidden])) { text-align:center }
+#notice:has(#export-options:not([hidden])) #dismiss { background:var(--chip); color:var(--ink); border-color:var(--rule); min-height:36px }
+#preview { width:100%; height:49dvh; object-fit:contain; border-radius:0; -webkit-touch-callout:default }
+#save-action { margin-bottom:10px }
+#save-status { margin:0; color:var(--ink) }
+#save-status:not(:empty) { margin-bottom:10px }
 @keyframes wave { from {transform:scaleY(.22)} to {transform:scaleY(1)} }
 @keyframes shake { 25%,75% {transform:translateX(-3px)} 50% {transform:translateX(3px)} }
 @keyframes fold { to {opacity:0; transform:scaleY(.87) translateY(-8px)} }
@@ -210,9 +219,13 @@ dialog button { width:100% }
 <div id="toast" class="toast" role="status" hidden></div>
 <dialog id="notice" aria-labelledby="notice-title">
   <h2 id="notice-title"></h2>
-  <img id="preview" alt="生成的情绪卡片" hidden>
-  <a id="download" class="primary" hidden>下载 PNG 图片</a>
+  <div id="export-options" hidden>
+    <div id="export-modes" role="radiogroup" aria-label="导出样式"></div>
+    <img id="preview" alt="生成的情绪卡片">
+    <button id="save-action" class="primary" type="button"></button>
+  </div>
   <p id="notice-message"></p>
+  <p id="save-status" role="status"></p>
   <form method="dialog"><button id="dismiss" class="primary" type="submit"></button></form>
 </dialog>
 <script type="application/json" id="copy">
@@ -750,7 +763,28 @@ const result = $("result");
 const capture = $("result-card-capture");
 const notice = $("notice");
 const preview = $("preview");
-const download = $("download");
+const exportOptions = $("export-options");
+const exportModes = $("export-modes");
+const saveAction = $("save-action");
+const saveStatus = $("save-status");
+const EXPORT_MODES = {
+  card: { id: "card", label: "纯净卡片", fileSuffix: "" },
+  mockup: { id: "mockup", label: "带手机壳", fileSuffix: "_带壳" }
+};
+for (const { id, label } of Object.values(EXPORT_MODES)) {
+  const choice = document.createElement("div");
+  choice.className = "export-choice";
+  const radio = document.createElement("input");
+  radio.type = "radio";
+  radio.name = "export-mode";
+  radio.id = "export-" + id;
+  radio.value = id;
+  const caption = document.createElement("label");
+  caption.htmlFor = radio.id;
+  caption.textContent = label;
+  choice.append(radio, caption);
+  exportModes.append(choice);
+}
 const opaqueFrame = window.parent !== window && window.origin === "null";
 const actions = ["again", "redraw", "switch", "save"].map($);
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -763,7 +797,7 @@ let currentMood;
 let currentCard;
 let recognition;
 let toastTimer;
-let previewUrl;
+let exportSession;
 const usedCards = new Map();
 const lastCards = new Map();
 
@@ -827,45 +861,123 @@ function showToast(message) {
   toastTimer = setTimeout(() => { toast.hidden = true; }, 2600);
 }
 
-function clearPreview() {
+function clearExportSession() {
   preview.onerror = null;
   preview.removeAttribute("src");
-  download.removeAttribute("href");
-  download.removeAttribute("download");
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
-  previewUrl = undefined;
+  exportOptions.hidden = true;
+  saveStatus.textContent = "";
+  if (!exportSession) return;
+  for (const asset of Object.values(exportSession.cache)) URL.revokeObjectURL(asset.url);
+  exportSession = undefined;
 }
 
-function showNotice(title, message, image, filename) {
-  clearPreview();
+function showNotice(title, message) {
+  clearExportSession();
   $("notice-title").textContent = title;
   $("notice-message").textContent = message;
-  preview.hidden = download.hidden = !image;
-  $("dismiss").textContent = image ? "关闭" : ui.voiceFallbackConfirm;
-  if (image) {
-    previewUrl = URL.createObjectURL(image.blob);
-    const url = previewUrl;
-    const showInlineImage = () => {
-      preview.onerror = null;
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (previewUrl === url) preview.src = reader.result;
-      };
-      reader.readAsDataURL(image.blob);
-    };
-    preview.onerror = showInlineImage;
-    download.href = url;
-    preview.src = image.inlinePreview || url;
-    download.download = filename;
-  }
+  $("dismiss").textContent = ui.voiceFallbackConfirm;
   if (!notice.open) notice.showModal();
+}
+
+function canShareImage(asset) {
+  const touch = navigator.maxTouchPoints > 0;
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || matchMedia("(pointer: coarse)").matches
+    || navigator.platform === "MacIntel"; // iPadOS can identify itself as a Mac.
+  if (!touch || !mobile || typeof navigator.share !== "function" || typeof navigator.canShare !== "function") return false;
+  try {
+    return navigator.canShare({ files: [asset.file] });
+  } catch {
+    return false;
+  }
+}
+
+function showExportAsset(session, asset) {
+  const inlineSource = () => {
+    preview.onerror = null;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (exportSession !== session || session.cache[session.mode] !== asset) return;
+      asset.inlinePreview = reader.result;
+      preview.src = asset.inlinePreview;
+    };
+    reader.readAsDataURL(asset.blob);
+  };
+  preview.onerror = asset.inlinePreview ? null : inlineSource;
+  preview.alt = EXPORT_MODES[session.mode].label + "预览";
+  preview.src = asset.inlinePreview || asset.url;
+  const share = canShareImage(asset);
+  const touchMobile = navigator.maxTouchPoints > 0 && matchMedia("(pointer: coarse)").matches;
+  saveAction.textContent = share ? "保存到相册" : "下载 PNG 图片";
+  $("notice-message").textContent = share
+    ? "点击「保存到相册」后选「存储图像」，或长按上方图片保存"
+    : (touchMobile
+        ? "可长按上方图片存至相册，或点上方按钮下载文件"
+        : "点击上方按钮下载，或右键图片另存为");
+  saveAction.disabled = false;
 }
 
 notice.addEventListener("close", () => {
   if (notice.open) return;
-  const wasPreview = Boolean(previewUrl);
-  clearPreview();
+  const wasPreview = Boolean(exportSession);
+  clearExportSession();
   if (wasPreview) $("save").focus({ preventScroll: true });
+});
+
+exportModes.addEventListener("change", async event => {
+  const session = exportSession;
+  if (!session || !notice.open) return;
+  const previousMode = session.mode;
+  const mode = event.target.value;
+  session.mode = mode;
+  saveStatus.textContent = "";
+  saveAction.disabled = true;
+  if (session.cache[mode]) {
+    showExportAsset(session, session.cache[mode]);
+    return;
+  }
+  try {
+    const asset = await createExportAsset(session, mode);
+    if (exportSession !== session || !notice.open) {
+      URL.revokeObjectURL(asset.url);
+      return;
+    }
+    if (session.cache[mode]) URL.revokeObjectURL(asset.url);
+    else session.cache[mode] = asset;
+    if (session.mode === mode) showExportAsset(session, session.cache[mode]);
+  } catch {
+    if (exportSession !== session || !notice.open || session.mode !== mode) return;
+    session.mode = previousMode;
+    $("export-" + previousMode).checked = true;
+    showExportAsset(session, session.cache[previousMode]);
+    saveStatus.textContent = ui.toasts.saveError;
+  }
+});
+
+saveAction.addEventListener("click", async () => {
+  const session = exportSession;
+  const asset = session?.cache[session.mode];
+  if (!asset || saveAction.disabled) return;
+  saveStatus.textContent = "";
+  if (canShareImage(asset)) {
+    saveAction.disabled = true;
+    try {
+      await navigator.share({ files: [asset.file], title: brand.name });
+      return;
+    } catch (error) {
+      if (error?.name === "AbortError" || error?.name === "InvalidStateError") return;
+    } finally {
+      if (exportSession === session && notice.open) saveAction.disabled = false;
+    }
+  }
+  if (exportSession !== session || !notice.open) return;
+  const link = document.createElement("a");
+  link.href = asset.url;
+  link.download = asset.filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  if (session.cache[session.mode] === asset) saveStatus.textContent = "高清卡片已保存，快去发朋友圈吧";
 });
 
 function setListening(listening) {
@@ -1086,7 +1198,7 @@ async function captureWithHtml2Canvas(poster) {
         if (!canvas.getContext("2d").getImageData(canvas.width / 2, 24, 1, 1).data[3]) {
           throw new Error("Blank capture");
         }
-        return encodePng(canvas);
+        return canvas;
       })()
     ]);
   } finally {
@@ -1209,7 +1321,161 @@ async function captureWithCanvas(poster) {
   drawText(find("original-label"));
   drawText(find("original-text"));
   drawText(find("watermark"), box(find("watermark")), "center");
-  return encodePng(canvas);
+  return canvas;
+}
+
+async function renderCardCanvas(poster) {
+  let canvas;
+  if (typeof window.html2canvas === "function") {
+    try { canvas = await captureWithHtml2Canvas(poster); } catch {}
+  }
+  canvas ??= await captureWithCanvas(poster);
+  if (canvas.width === 686 && canvas.height === 914) return canvas;
+  const normalized = document.createElement("canvas");
+  normalized.width = 686;
+  normalized.height = 914;
+  normalized.getContext("2d").drawImage(canvas, 0, 0, 686, 914);
+  return normalized;
+}
+
+async function createExportAsset(session, mode) {
+  const canvas = mode === "card" ? session.cardCanvas : renderMockupCanvas(session.cardCanvas, session.meta);
+  const { blob, inlinePreview } = await encodePng(canvas);
+  const filename = "有事dou一下_" + session.stamp + EXPORT_MODES[mode].fileSuffix + ".png";
+  const file = new File([blob], filename, { type: blob.type });
+  return { blob, file, filename, inlinePreview, url: URL.createObjectURL(blob) };
+}
+
+function renderMockupCanvas(cardCanvas, meta) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1720;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(2, 2);
+  const font = getComputedStyle(document.documentElement).getPropertyValue("--sans").trim();
+  const cream = "#F4EDE4";
+
+  function roundedPath(x, y, width, height, radius) {
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + width, y, x + width, y + height, radius);
+    ctx.arcTo(x + width, y + height, x, y + height, radius);
+    ctx.arcTo(x, y + height, x, y, radius);
+    ctx.arcTo(x, y, x + width, y, radius);
+    ctx.closePath();
+  }
+
+  function rect(x, y, width, height, radius, fill, stroke) {
+    roundedPath(x, y, width, height, radius);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+    }
+  }
+
+  function gradient(x, y, endX, endY, stops) {
+    const paint = ctx.createLinearGradient(x, y, endX, endY);
+    for (const [offset, color] of stops) paint.addColorStop(offset, color);
+    return paint;
+  }
+
+  function glow(x, y, radius, color) {
+    const paint = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    paint.addColorStop(0, color);
+    paint.addColorStop(1, color.slice(0, 7) + "00");
+    ctx.fillStyle = paint;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+
+  function text(label, x, y, size, color, weight = 500, align = "center") {
+    ctx.font = weight + " " + size + "px " + font;
+    ctx.textAlign = align;
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = color;
+    ctx.fillText(label, x, y);
+  }
+
+  ctx.fillStyle = gradient(36, 0, 430, 860, [[0, "#171310"], [1, "#0B0A09"]]);
+  ctx.fillRect(0, 0, 540, 860);
+  glow(226, 285, 330, "#CF855044");
+  glow(403, 520, 235, (meta.accent || "#E58A54") + "38");
+
+  const metal = gradient(95, 55, 443, 700, [
+    [0, "#706A62"], [.17, "#36332F"], [.42, "#222120"],
+    [.65, "#4B4742"], [.83, "#292725"], [1, "#49443E"]
+  ]);
+  ctx.save();
+  ctx.shadowColor = "#000000DE";
+  ctx.shadowBlur = 74;
+  ctx.shadowOffsetY = 36;
+  rect(99, 56, 342, 718, 51, "#121110");
+  ctx.restore();
+  for (const [x, y, height] of [[96, 182, 22], [96, 229, 41], [96, 281, 41], [438, 239, 68]]) {
+    const edge = gradient(x, y, x + 6, y, [[0, "#736B62"], [.4, "#48433E"], [1, "#211F1D"]]);
+    rect(x, y, 6, height, 2, edge, "#302D29");
+  }
+  const rim = gradient(100, 58, 438, 745, [[0, "#9C9184"], [.36, "#48423C"], [.72, "#71685D"], [1, "#282522"]]);
+  rect(99, 56, 342, 718, 51, metal, rim);
+  rect(103, 60, 334, 710, 48, null, "#AE9F8B54");
+  rect(107, 64, 326, 702, 46, "#050505", "#191715");
+
+  ctx.save();
+  roundedPath(114, 71, 312, 688, 39);
+  ctx.clip();
+  ctx.fillStyle = "#131110";
+  ctx.fillRect(114, 71, 312, 688);
+  glow(162, 104, 187, "#AF6E3E2C");
+  glow(365, 709, 172, "#9F562B25");
+  text(meta.time, 156, 99, 14, cream, 700);
+  rect(226, 86, 88, 21, 10.5, "#030303");
+  rect(299, 91, 10, 10, 5, "#101015");
+  glow(305, 94, 3.5, "#484B7680");
+
+  for (let index = 0; index < 4; index++) {
+    const height = 4 + index * 2;
+    rect(350 + index * 4, 103 - height, 2.8, height, 1, cream);
+  }
+  ctx.strokeStyle = cream;
+  ctx.lineWidth = 1.4;
+  ctx.lineCap = "round";
+  for (const radius of [7, 4.3]) {
+    ctx.beginPath();
+    ctx.arc(374, 103, radius, -2.36, -.78);
+    ctx.stroke();
+  }
+  rect(373.15, 101.65, 1.7, 1.7, .85, cream);
+  ctx.lineWidth = 1;
+  rect(386, 94, 19, 9, 2.3, null, "#AAA39B");
+  rect(388, 96, 15, 5, 1, cream);
+  rect(406, 97, 1.6, 3, .7, "#AAA39B");
+
+  text(brand.name, 270, 145, 15, cream, 700);
+  ctx.fillStyle = "#FFFFFF15";
+  ctx.fillRect(136, 164, 268, 1);
+  const cardWidth = 264;
+  const cardHeight = cardWidth * cardCanvas.height / cardCanvas.width;
+  ctx.save();
+  ctx.shadowColor = "#030202DE";
+  ctx.shadowBlur = 34;
+  ctx.shadowOffsetY = 11;
+  ctx.drawImage(cardCanvas, 138, 398 - cardHeight / 2, cardWidth, cardHeight);
+  ctx.restore();
+
+  [ui.actions.redraw, meta.switchLabel, ui.actions.save].forEach((label, index) => {
+    const x = 133 + index * 93;
+    const primary = index === 2;
+    rect(x, 634, 88, 35, 17, primary ? "#F5ECE0" : "#FFFFFF0E", "#FFFFFF1F");
+    text(label, x + 44, 652, 10, primary ? "#171311" : cream, primary ? 700 : 500);
+  });
+  rect(215, 741, 110, 4, 2, "#F4EDE4E6");
+  ctx.restore();
+
+  text(brand.name + " · NO." + meta.number, 270, 822, 12, "#B2A296");
+  return canvas;
 }
 
 function createPoster() {
@@ -1235,15 +1501,27 @@ $("save").addEventListener("click", async () => {
   try {
     fitOriginal();
     poster = createPoster();
-    let image;
-    if (typeof window.html2canvas === "function") {
-      try { image = await captureWithHtml2Canvas(poster); } catch {}
-    }
-    if (!image) image = await captureWithCanvas(poster);
-    const date = dateParts(new Date());
-    const filename = "有事dou一下_" + date.day.join("") + "_" + date.time.join("") + ".png";
-    showNotice("卡片已生成", "如浏览器未自动下载，可点上方按钮或长按/右键保存图片", image, filename);
-    download.click();
+    const now = new Date();
+    const date = dateParts(now);
+    const cardCanvas = await renderCardCanvas(poster);
+    const session = {
+      cardCanvas, mode: "card", stamp: date.day.join("") + "_" + date.time.join(""), cache: {},
+      meta: {
+        time: date.time.slice(0, 2).join(":"),
+        number: currentCard.id.split("-")[1],
+        accent: getComputedStyle(poster).getPropertyValue("--accent").trim(),
+        switchLabel: $("switch").textContent
+      }
+    };
+    session.cache.card = await createExportAsset(session, "card");
+    clearExportSession();
+    exportSession = session;
+    $("notice-title").textContent = "保存情绪卡片";
+    $("dismiss").textContent = "关闭";
+    $("export-card").checked = true;
+    exportOptions.hidden = false;
+    showExportAsset(session, session.cache.card);
+    if (!notice.open) notice.showModal();
   } catch {
     showToast(ui.toasts.saveError);
   } finally {
